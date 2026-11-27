@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Science Academy - Sujoy Sir - Shapes</title>
+  <style>
+    /* =========================================================================
+       1. STRICT FIXED-SCREEN, NO-ZOOM, ZERO-SCROLL BASE & DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --banner-bg-1: #1c0747;
+      --banner-bg-2: #2d0b6e;
+      --banner-gold: #facc15;
+      --text-main: #1e1b4b;
+      --success: #22c55e;
+      --success-dark: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #ef4444;
+      --danger-dark: #b91c1c;
+      --danger-bg: #fee2e2;
+      --font-ui: "Nunito", "Fredoka", "Comic Sans MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-banner: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-ui);
+      background: linear-gradient(180deg, #dff3ff 0%, #f8fbff 50%, #fef9c3 100%);
+      color: var(--text-main);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* =========================================================================
+       2. MOBILE-FIRST PORTRAIT APP SHELL (9:16 Friendly, Max 480px)
+       ========================================================================= */
+    .phone-shell {
+      position: relative;
+      max-width: 480px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+      padding: max(6px, env(safe-area-inset-top, 6px)) 8px max(8px, env(safe-area-inset-bottom, 8px));
+      box-sizing: border-box;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #dbeafe 0%, #e0e7ff 55%, #f1f5f9 100%);
+      }
+      .phone-shell {
+        height: min(96dvh, 840px);
+        border-radius: 28px;
+        background: linear-gradient(180deg, #dff3ff 0%, #f8fbff 52%, #fef9c3 100%);
+        box-shadow: 0 22px 55px rgba(15, 23, 42, 0.2), 0 0 0 6px rgba(255, 255, 255, 0.85);
+        padding: 10px 10px 12px;
+      }
+    }
+
+    /* =========================================================================
+       3. COMPACT TOP BANNER (~64px - 72px height)
+       ========================================================================= */
+    .academy-banner {
+      flex-shrink: 0;
+      height: clamp(64px, 9.2dvh, 72px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--banner-bg-1) 0%, var(--banner-bg-2) 100%);
+      border-radius: 14px;
+      padding: 6px 12px;
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 4px 12px rgba(28, 7, 71, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      font-family: var(--font-banner);
+    }
+
+    .banner-logo-wrap {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+    }
+
+    .banner-logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .banner-text-stack {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.12;
+    }
+
+    .banner-title {
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.98rem, 4.4vw, 1.24rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .banner-teacher {
+      color: var(--banner-gold);
+      font-weight: 900;
+      font-size: clamp(0.72rem, 3vw, 0.86rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .banner-subtitle {
+      color: #fef9c3;
+      font-weight: 800;
+      font-size: clamp(0.66rem, 2.7vw, 0.78rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       4. SLIM STATUS BAR (~34px height)
+       ========================================================================= */
+    .hud-bar {
+      flex-shrink: 0;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #bae6fd;
+      border-radius: 999px;
+      padding: 3px 6px 3px 8px;
+      box-shadow: 0 3px 8px rgba(14, 165, 233, 0.12);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-pill {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #facc15 0%, #fb923c 50%, #22c55e 100%);
+      transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .star-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      color: #b45309;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .hud-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 0 #0284c7;
+      transition: transform 0.1s ease;
+    }
+
+    .hud-icon-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: none;
+    }
+
+    .hud-icon-btn.shuffle-btn {
+      background: #fae8ff;
+      border-color: #c084fc;
+      color: #7e22ce;
+      box-shadow: 0 2px 0 #9333ea;
+    }
+
+    .hud-icon-btn.muted {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #64748b;
+      box-shadow: 0 2px 0 #64748b;
+    }
+
+    /* =========================================================================
+       5. MAIN STAGE: LARGE SHAPE + EXTRA BIG SHAPE NAME & SPEAKER BUTTON
+       ========================================================================= */
+    .stage-card {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.4dvh, 14px);
+      background: #ffffff;
+      border: 3.5px solid #fde047;
+      border-radius: 22px;
+      padding: 8px 10px;
+      box-shadow: 0 5px 0 rgba(250, 204, 21, 0.5), 0 8px 18px rgba(30, 27, 75, 0.08);
+      overflow: hidden;
+    }
+
+    .shape-tap-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(150px, 46vw, 230px);
+      height: clamp(140px, 24dvh, 210px);
+      max-height: 68%;
+      flex-shrink: 1;
+    }
+
+    .shape-tap-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 8px 14px rgba(30, 27, 75, 0.18));
+      animation: floatGentle 3.2s ease-in-out infinite;
+    }
+
+    .shape-tap-btn.bouncing svg {
+      animation: playfulBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .shape-enter svg {
+      animation: popIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), floatGentle 3.2s ease-in-out 0.38s infinite;
+    }
+
+    /* Shape Name + Extra Big Speaker Row */
+    .shape-footer-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 2px 4px;
+    }
+
+    .shape-name-text {
+      margin: 0;
+      font-size: clamp(2.1rem, 8.5vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #1e1b4b;
+      text-shadow: 0 3px 0 #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .speak-badge-btn {
+      flex-shrink: 0;
+      width: clamp(54px, 14vw, 66px);
+      height: clamp(54px, 14vw, 66px);
+      border-radius: 50%;
+      border: 3.5px solid #ffffff;
+      background: linear-gradient(145deg, #fb923c 0%, #f59e0b 52%, #ea580c 100%);
+      color: #ffffff;
+      font-size: clamp(1.7rem, 6.5vw, 2.1rem);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 5px 0 #c2410c, 0 8px 18px rgba(234, 88, 12, 0.38);
+      animation: speakerIdlePulse 2.1s ease-in-out infinite;
+      transition: transform 0.1s ease;
+    }
+
+    .speak-badge-btn:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 #c2410c;
+    }
+
+    .speak-badge-btn.speaking-pulse {
+      animation: speakerTapRipple 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speak-badge-btn svg {
+      width: 58%;
+      height: 58%;
+      display: block;
+    }
+
+    /* Floating Feedback Pill inside Stage */
+    .feedback-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      opacity: 0;
+      transform: scale(0.7);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+    }
+
+    .feedback-pill.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .feedback-pill.success {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.38);
+    }
+
+    .feedback-pill.try-again {
+      background: #f97316;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.38);
+    }
+
+    /* Milestone Toast */
+    .milestone-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: clamp(1.1rem, 5vw, 1.4rem);
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 12px 30px rgba(234, 88, 12, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .milestone-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* =========================================================================
+       6. LOWER OPTIONS SECTION (EXTRA LARGE OPTION IMAGES, 78-82% CARD HEIGHT)
+       ========================================================================= */
+    .options-section {
+      height: clamp(165px, 28dvh, 232px);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .options-prompt {
+      flex-shrink: 0;
+      align-self: center;
+      font-size: clamp(0.8rem, 3.2vw, 0.94rem);
+      font-weight: 900;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      padding: 2px 14px;
+      border-radius: 999px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .options-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-bottom: 5px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 4px 4px 6px;
+      cursor: pointer;
+      min-height: 0;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+    }
+
+    .option-card:nth-child(1) {
+      border-color: #f472b6;
+      background: linear-gradient(180deg, #ffffff 68%, #fdf2f8 100%);
+      box-shadow: 0 5px 0 #ec4899, 0 7px 14px rgba(236, 72, 153, 0.15);
+    }
+
+    .option-card:nth-child(2) {
+      border-color: #60a5fa;
+      background: linear-gradient(180deg, #ffffff 68%, #eff6ff 100%);
+      box-shadow: 0 5px 0 #3b82f6, 0 7px 14px rgba(59, 130, 246, 0.15);
+    }
+
+    .option-card:nth-child(3) {
+      border-color: #c084fc;
+      background: linear-gradient(180deg, #ffffff 68%, #faf5ff 100%);
+      box-shadow: 0 5px 0 #a855f7, 0 7px 14px rgba(168, 85, 247, 0.15);
+    }
+
+    .option-card:active {
+      transform: translateY(3px);
+    }
+
+    /* Image container fills ~80% of the card height */
+    .option-svg-box {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-svg-box svg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      filter: drop-shadow(0 3px 5px rgba(30, 27, 75, 0.15));
+    }
+
+    .option-label {
+      flex-shrink: 0;
+      width: 100%;
+      margin-top: 2px;
+      font-size: clamp(0.82rem, 3.3vw, 1rem);
+      font-weight: 900;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Correct & Wrong Card Feedback */
+    .option-card.correct {
+      border-color: var(--success-dark) !important;
+      background: linear-gradient(180deg, #f0fdf4 0%, var(--success-bg) 100%) !important;
+      box-shadow: 0 5px 0 var(--success-dark), 0 0 22px rgba(34, 197, 94, 0.55) !important;
+      animation: correctBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .option-card.wrong {
+      border-color: var(--danger-dark) !important;
+      background: linear-gradient(180deg, #fff1f2 0%, var(--danger-bg) 100%) !important;
+      box-shadow: 0 5px 0 var(--danger-dark) !important;
+      animation: wrongShake 0.42s ease-in-out;
+    }
+
+    .check-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(21, 128, 61, 0.45);
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* =========================================================================
+       7. FINAL CELEBRATION TROPHY OVERLAY
+       ========================================================================= */
+    .end-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 6, 51, 0.68);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .end-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .end-card {
+      width: 100%;
+      max-width: 370px;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+      border: 5px solid #facc15;
+      border-radius: 28px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 0 #eab308, 0 24px 50px rgba(0, 0, 0, 0.35);
+      transform: scale(0.82);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .end-overlay.active .end-card {
+      transform: scale(1);
+    }
+
+    .end-academy-tag {
+      display: inline-block;
+      background: var(--banner-bg-2);
+      color: var(--banner-gold);
+      font-family: var(--font-banner);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .trophy-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
+      animation: floatGentle 2.3s ease-in-out infinite;
+    }
+
+    .end-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #ea580c;
+      margin: 0 0 4px;
+    }
+
+    .end-subtitle {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 14px;
+    }
+
+    .end-score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      color: #b45309;
+      font-size: 1.3rem;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .play-again-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .play-again-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    /* =========================================================================
+       8. KEYFRAME ANIMATIONS
+       ========================================================================= */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      72% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes playfulBounce {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.13) rotate(-4deg); }
+      50% { transform: scale(0.92) rotate(4deg); }
+      75% { transform: scale(1.05) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    @keyframes correctBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06) translateY(-4px); }
+      65% { transform: scale(0.97); }
+      100% { transform: scale(1.02); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-6px) rotate(-1.5deg); }
+      80% { transform: translateX(6px) rotate(1.5deg); }
+    }
+
+    @keyframes speakerIdlePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 5px 0 #c2410c, 0 0 0 0 rgba(251, 146, 60, 0.55); }
+      50% { transform: scale(1.05); box-shadow: 0 5px 0 #c2410c, 0 0 0 10px rgba(251, 146, 60, 0); }
+    }
+
+    @keyframes speakerTapRipple {
+      0% { transform: scale(0.92); box-shadow: 0 2px 0 #c2410c, 0 0 0 0 rgba(249, 115, 22, 0.85); }
+      50% { transform: scale(1.16); box-shadow: 0 5px 0 #c2410c, 0 0 0 18px rgba(249, 115, 22, 0); }
+      100% { transform: scale(1); box-shadow: 0 5px 0 #c2410c, 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Milestone Floating Celebration Toast -->
+  <div class="milestone-toast" id="milestone-toast" aria-live="polite"></div>
+
+  <!-- Fixed Mobile-First Portrait App Container -->
+  <main class="phone-shell" aria-label="Science Academy Shapes Game">
+    <!-- ==================== 1. COMPACT TOP BANNER ==================== -->
+    <header class="academy-banner" aria-label="Science Academy Sujoy Sir Shapes">
+      <div class="banner-logo-wrap" aria-hidden="true">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="logoBgGlow" cx="50%" cy="68%" r="58%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.58"/>
+              <stop offset="48%" stop-color="#3b1d06" stop-opacity="0.94"/>
+              <stop offset="100%" stop-color="#050408"/>
+            </radialGradient>
+            <radialGradient id="bulbGlow" cx="50%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#fef08a"/>
+              <stop offset="85%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
+            <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="50%" stop-color="#f5b800"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="55" fill="url(#logoBgGlow)" stroke="url(#goldRing)" stroke-width="6.5"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#fef08a" stroke-width="0.9" opacity="0.45"/>
+          <text x="60" y="31" text-anchor="middle" fill="#fffbeb" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="12.5" letter-spacing="0.8">SCIENCE</text>
+          <text x="60" y="44" text-anchor="middle" fill="#f7c51e" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="11.5" letter-spacing="0.7">ACADEMY</text>
+          <line x1="34" y1="49" x2="86" y2="49" stroke="#f7c51e" stroke-width="0.9" opacity="0.7"/>
+          <ellipse cx="60" cy="102" rx="34" ry="8" fill="#f59e0b" opacity="0.55"/>
+          <ellipse cx="60" cy="101" rx="18" ry="4" fill="#fef08a" opacity="0.75"/>
+          <circle cx="60" cy="70" r="21" fill="#f59e0b" opacity="0.28"/>
+          <path d="M60 54 C49 54 44 62 44 70 C44 78 51 82 53 89 L53 95 L67 95 L67 89 C69 82 76 78 76 70 C76 62 71 54 60 54 Z" fill="url(#bulbGlow)"/>
+          <circle cx="60" cy="83.5" r="2.7" fill="#09070d"/>
+          <path d="M57 87.2 C57 86.2 63 86.2 63 87.2 L62.3 94.5 L61 94.5 L60.3 99.8 L59.7 99.8 L59 94.5 L57.7 94.5 Z" fill="#09070d"/>
+        </svg>
+      </div>
+
+      <div class="banner-text-stack">
+        <div class="banner-title">SCIENCE ACADEMY</div>
+        <div class="banner-teacher">SUJOY SIR</div>
+        <div class="banner-subtitle">SHAPES • LKG PRACTICE</div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. SLIM STATUS BAR ==================== -->
+    <section class="hud-bar" aria-label="Game Progress and Controls">
+      <div class="progress-wrap">
+        <span class="progress-pill" id="progress-text">1 / 25</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="star-counter" title="Stars Earned" aria-label="Stars earned">
+          <span>⭐</span>
+          <span id="score-text">0</span>
+        </div>
+
+        <button type="button" class="hud-icon-btn shuffle-btn" id="restart-shuffle-btn" aria-label="Shuffle and Restart" title="Shuffle and Restart">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="hud-icon-btn" id="sound-toggle-btn" aria-label="Toggle Sound" title="Sound On / Off">
+          <svg id="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" opacity="0.22"></polygon>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MAIN STAGE ==================== -->
+    <section class="stage-card" aria-label="Target Shape">
+      <div class="feedback-pill" id="feedback-pill" aria-live="assertive"></div>
+
+      <button type="button" class="shape-tap-btn" id="shape-tap-btn" aria-label="Tap to hear shape name">
+        <!-- Large Vibrant Tightly-Cropped Shape SVG -->
+      </button>
+
+      <div class="shape-footer-row">
+        <h1 class="shape-name-text" id="shape-name-text">CIRCLE</h1>
+        <button type="button" class="speak-badge-btn" id="speak-btn" aria-label="Speak shape name" title="Tap to hear shape">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" opacity="0.3"></polygon>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LOWER OPTIONS SECTION ==================== -->
+    <section class="options-section" aria-label="Picture Choices">
+      <div class="options-prompt">Tap the matching picture!</div>
+      <div class="options-grid" id="options-grid">
+        <!-- 3 Large-Image Option Cards rendered here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 5. FINAL CELEBRATION OVERLAY ==================== -->
+  <div class="end-overlay" id="end-overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="end-card">
+      <div class="end-academy-tag">SCIENCE ACADEMY • SUJOY SIR</div>
+      <div class="trophy-box" aria-hidden="true">
+        <svg viewBox="10 14 100 102" width="96" height="96">
+          <path d="M32 22 H88 V52 C88 72 74 84 60 84 C46 84 32 72 32 52 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M32 30 H18 C16 50 24 60 36 60" fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+          <path d="M88 30 H102 C104 50 96 60 84 60" fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+          <path d="M42 30 V50 C42 60 47 66 52 70" fill="none" stroke="#fef9c3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+          <rect x="52" y="84" width="16" height="14" fill="#eab308" stroke="#ca8a04" stroke-width="3"/>
+          <rect x="34" y="98" width="52" height="12" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <polygon points="60,34 64.5,43 74.5,44.5 67,51.5 69,61.5 60,56.5 51,61.5 53,51.5 45.5,44.5 55.5,43" fill="#ffffff" stroke="#ca8a04" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2 class="end-title" id="end-title">Champion!</h2>
+      <p class="end-subtitle">You matched all 25 shapes!</p>
+      <div class="end-score-badge">
+        <span>⭐</span>
+        <span id="final-stars-text">25 / 25 Stars</span>
+      </div>
+      <button type="button" class="play-again-btn" id="play-again-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        Play Again (Shuffle)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       0. STRICT PINCH-ZOOM & DOUBLE-TAP ZOOM PREVENTION ON MOBILE
+       ========================================================================= */
+    (function lockMobileViewport() {
+      // Prevent iOS Safari pinch gestures
+      document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+      document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+      document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+
+      // Prevent multi-touch pinch zoom on touchmove
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Prevent accidental double-tap zoom while keeping single taps snappy
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 280) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+    })();
+
+    /* =========================================================================
+       1. THE 9 FIXED SHAPES (Tightly Cropped ViewBoxes for Maximum Size)
+       ========================================================================= */
+    const SHAPES = {
+      circle: {
+        id: "circle",
+        name: "CIRCLE",
+        spokenName: "Circle",
+        article: "a Circle",
+        svg: `
+          <svg viewBox="16 16 168 168" role="img" aria-label="Circle">
+            <defs>
+              <radialGradient id="gCircle" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ff8fa3"/>
+                <stop offset="100%" stop-color="#ef233c"/>
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="76" fill="url(#gCircle)" stroke="#9b111e" stroke-width="7.5"/>
+            <ellipse cx="74" cy="64" rx="22" ry="11" transform="rotate(-28 74 64)" fill="#ffffff" opacity="0.45"/>
+          </svg>`
+      },
+      oval: {
+        id: "oval",
+        name: "OVAL",
+        spokenName: "Oval",
+        article: "an Oval",
+        svg: `
+          <svg viewBox="32 12 136 176" role="img" aria-label="Oval">
+            <defs>
+              <radialGradient id="gOval" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#7e22ce"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="100" rx="58" ry="80" fill="url(#gOval)" stroke="#581c87" stroke-width="7.5"/>
+            <ellipse cx="78" cy="60" rx="14" ry="24" transform="rotate(-18 78 60)" fill="#ffffff" opacity="0.42"/>
+          </svg>`
+      },
+      triangle: {
+        id: "triangle",
+        name: "TRIANGLE",
+        spokenName: "Triangle",
+        article: "a Triangle",
+        svg: `
+          <svg viewBox="14 14 172 164" role="img" aria-label="Triangle">
+            <defs>
+              <linearGradient id="gTri" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4ade80"/>
+                <stop offset="100%" stop-color="#16a34a"/>
+              </linearGradient>
+            </defs>
+            <polygon points="100,22 178,168 22,168" fill="url(#gTri)" stroke="#14532d" stroke-width="7.5" stroke-linejoin="round"/>
+            <path d="M96 52 L60 124" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.42"/>
+          </svg>`
+      },
+      square: {
+        id: "square",
+        name: "SQUARE",
+        spokenName: "Square",
+        article: "a Square",
+        svg: `
+          <svg viewBox="24 24 152 152" role="img" aria-label="Square">
+            <defs>
+              <linearGradient id="gSq" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <rect x="32" y="32" width="136" height="136" rx="11" fill="url(#gSq)" stroke="#0c4a6e" stroke-width="7.5"/>
+            <line x1="50" y1="52" x2="112" y2="52" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.45"/>
+          </svg>`
+      },
+      rectangle: {
+        id: "rectangle",
+        name: "RECTANGLE",
+        spokenName: "Rectangle",
+        article: "a Rectangle",
+        svg: `
+          <svg viewBox="8 38 184 124" role="img" aria-label="Rectangle">
+            <defs>
+              <linearGradient id="gRect" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+            </defs>
+            <rect x="16" y="46" width="168" height="108" rx="11" fill="url(#gRect)" stroke="#9a3412" stroke-width="7.5"/>
+            <line x1="34" y1="66" x2="130" y2="66" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.45"/>
+          </svg>`
+      },
+      semicircle: {
+        id: "semicircle",
+        name: "SEMICIRCLE",
+        spokenName: "Semicircle",
+        article: "a Semicircle",
+        svg: `
+          <svg viewBox="12 52 176 98" role="img" aria-label="Semicircle">
+            <defs>
+              <linearGradient id="gSemi" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#db2777"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 140 A80 80 0 0 1 180 140 Z" fill="url(#gSemi)" stroke="#831843" stroke-width="7.5" stroke-linejoin="round"/>
+            <path d="M50 106 A52 52 0 0 1 118 76" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.45"/>
+          </svg>`
+      },
+      star: {
+        id: "star",
+        name: "STAR",
+        spokenName: "Star",
+        article: "a Star",
+        svg: `
+          <svg viewBox="12 10 176 170" role="img" aria-label="Star">
+            <defs>
+              <radialGradient id="gStar" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+            </defs>
+            <polygon points="100,18 124,68 180,76 139,114 149,170 100,143 51,170 61,114 20,76 76,68"
+                     fill="url(#gStar)" stroke="#b45309" stroke-width="7.5" stroke-linejoin="round"/>
+            <circle cx="92" cy="72" r="10" fill="#ffffff" opacity="0.45"/>
+          </svg>`
+      },
+      cylinder: {
+        id: "cylinder",
+        name: "CYLINDER",
+        spokenName: "Cylinder",
+        article: "a Cylinder",
+        svg: `
+          <svg viewBox="36 18 128 160" role="img" aria-label="Cylinder">
+            <defs>
+              <linearGradient id="gCyl" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="45%" stop-color="#14b8a6"/>
+                <stop offset="100%" stop-color="#0f766e"/>
+              </linearGradient>
+            </defs>
+            <path d="M46 48 V148 A54 22 0 0 0 154 148 V48 Z" fill="url(#gCyl)" stroke="#115e59" stroke-width="7" stroke-linejoin="round"/>
+            <rect x="64" y="64" width="14" height="86" rx="7" fill="#ffffff" opacity="0.34"/>
+            <ellipse cx="100" cy="48" rx="54" ry="22" fill="#5eead4" stroke="#115e59" stroke-width="7"/>
+          </svg>`
+      },
+      cone: {
+        id: "cone",
+        name: "CONE",
+        spokenName: "Cone",
+        article: "a Cone",
+        svg: `
+          <svg viewBox="28 14 144 166" role="img" aria-label="Cone">
+            <defs>
+              <linearGradient id="gCone" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#818cf8"/>
+                <stop offset="50%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </linearGradient>
+            </defs>
+            <path d="M100 22 L162 146 A62 24 0 0 1 38 146 Z" fill="url(#gCone)" stroke="#312e81" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M38 146 A62 24 0 0 1 162 146" fill="none" stroke="#c7d2fe" stroke-width="3.5" stroke-dasharray="6 6" opacity="0.72"/>
+            <line x1="94" y1="48" x2="66" y2="130" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.36"/>
+          </svg>`
+      }
+    };
+
+    /* =========================================================================
+       2. ALL 25 UNIQUE OBJECT QUESTIONS (Tightly Cropped ViewBoxes = HUGE Art)
+       ========================================================================= */
+    const QUESTIONS_25 = [
+      /* ---------- CIRCLE (3) ---------- */
+      {
+        id: "circle_clock",
+        shapeId: "circle",
+        label: "Wall Clock",
+        svg: `
+          <svg viewBox="8 8 144 144" role="img" aria-label="Wall Clock">
+            <circle cx="80" cy="80" r="66" fill="#0ea5e9" stroke="#0369a1" stroke-width="6"/>
+            <circle cx="80" cy="80" r="54" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+            <circle cx="80" cy="36" r="4.5" fill="#0284c7"/>
+            <circle cx="124" cy="80" r="4.5" fill="#0284c7"/>
+            <circle cx="80" cy="124" r="4.5" fill="#0284c7"/>
+            <circle cx="36" cy="80" r="4.5" fill="#0284c7"/>
+            <line x1="80" y1="80" x2="80" y2="47" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="109" y2="80" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="80" cy="80" r="7.5" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        id: "circle_wheel",
+        shapeId: "circle",
+        label: "Bicycle Wheel",
+        svg: `
+          <svg viewBox="6 6 148 148" role="img" aria-label="Bicycle Wheel">
+            <circle cx="80" cy="80" r="64" fill="none" stroke="#1e293b" stroke-width="14"/>
+            <circle cx="80" cy="80" r="54" fill="none" stroke="#cbd5e1" stroke-width="5"/>
+            <g stroke="#64748b" stroke-width="3.2" stroke-linecap="round">
+              <line x1="80" y1="26" x2="80" y2="134"/>
+              <line x1="26" y1="80" x2="134" y2="80"/>
+              <line x1="42" y1="42" x2="118" y2="118"/>
+              <line x1="118" y1="42" x2="42" y2="118"/>
+            </g>
+            <circle cx="80" cy="80" r="13.5" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+            <circle cx="80" cy="80" r="5" fill="#fef08a"/>
+          </svg>`
+      },
+      {
+        id: "circle_football",
+        shapeId: "circle",
+        label: "Football",
+        svg: `
+          <svg viewBox="10 10 140 140" role="img" aria-label="Football">
+            <circle cx="80" cy="80" r="64" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <polygon points="80,58 99,72 92,94 68,94 61,72" fill="#1e293b"/>
+            <g stroke="#334155" stroke-width="3.5">
+              <line x1="80" y1="58" x2="80" y2="28"/>
+              <line x1="99" y1="72" x2="128" y2="60"/>
+              <line x1="92" y1="94" x2="114" y2="124"/>
+              <line x1="68" y1="94" x2="46" y2="124"/>
+              <line x1="61" y1="72" x2="32" y2="60"/>
+            </g>
+            <polygon points="80,17 95,28 80,34 65,28" fill="#1e293b"/>
+            <polygon points="141,62 128,60 132,76 142,80" fill="#1e293b"/>
+            <polygon points="19,62 32,60 28,76 18,80" fill="#1e293b"/>
+            <polygon points="116,133 114,122 100,126 98,139" fill="#1e293b"/>
+            <polygon points="44,133 46,122 60,126 62,139" fill="#1e293b"/>
+          </svg>`
+      },
+
+      /* ---------- OVAL (3) ---------- */
+      {
+        id: "oval_egg",
+        shapeId: "oval",
+        label: "Egg",
+        svg: `
+          <svg viewBox="24 14 112 138" role="img" aria-label="Egg">
+            <defs>
+              <radialGradient id="gEgg" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="55%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="80" cy="142" rx="36" ry="7" fill="#cbd5e1" opacity="0.7"/>
+            <path d="M80 20 C112 20 128 66 128 96 C128 126 108 140 80 140 C52 140 32 126 32 96 C32 66 48 20 80 20 Z"
+                  fill="url(#gEgg)" stroke="#d97706" stroke-width="5.5"/>
+            <ellipse cx="62" cy="58" rx="10" ry="20" transform="rotate(-16 62 58)" fill="#ffffff" opacity="0.72"/>
+            <circle cx="98" cy="80" r="4" fill="#d97706" opacity="0.28"/>
+            <circle cx="106" cy="96" r="3" fill="#d97706" opacity="0.24"/>
+          </svg>`
+      },
+      {
+        id: "oval_balloon",
+        shapeId: "oval",
+        label: "Balloon",
+        svg: `
+          <svg viewBox="28 6 104 154" role="img" aria-label="Balloon">
+            <path d="M80 116 Q72 130 82 140 Q90 148 78 156" fill="none" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+            <polygon points="80,108 72,118 88,118" fill="#e11d48" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="80" cy="64" rx="44" ry="52" fill="#f43f5e" stroke="#9f1239" stroke-width="5.5"/>
+            <ellipse cx="62" cy="44" rx="11" ry="18" transform="rotate(-22 62 44)" fill="#ffffff" opacity="0.5"/>
+          </svg>`
+      },
+      {
+        id: "oval_lemon",
+        shapeId: "oval",
+        label: "Lemon",
+        svg: `
+          <svg viewBox="12 20 136 118" role="img" aria-label="Lemon">
+            <path d="M92 38 Q122 18 130 40 Q112 52 92 38 Z" fill="#22c55e" stroke="#15803d" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M24 84 C24 50 52 38 80 38 C108 38 136 50 136 84 C136 118 108 130 80 130 C52 130 24 118 24 84 Z"
+                  fill="#fde047" stroke="#ca8a04" stroke-width="5.5"/>
+            <circle cx="23" cy="84" r="6" fill="#fde047" stroke="#ca8a04" stroke-width="4"/>
+            <circle cx="137" cy="84" r="6" fill="#fde047" stroke="#ca8a04" stroke-width="4"/>
+            <ellipse cx="62" cy="62" rx="18" ry="8" transform="rotate(-14 62 62)" fill="#ffffff" opacity="0.6"/>
+            <circle cx="96" cy="96" r="3" fill="#ca8a04" opacity="0.35"/>
+            <circle cx="108" cy="86" r="2.5" fill="#ca8a04" opacity="0.35"/>
+          </svg>`
+      },
+
+      /* ---------- TRIANGLE (3) ---------- */
+      {
+        id: "triangle_pizza",
+        shapeId: "triangle",
+        label: "Pizza Slice",
+        svg: `
+          <svg viewBox="16 24 128 126" role="img" aria-label="Pizza Slice">
+            <path d="M22 44 Q80 18 138 44 L132 58 Q80 34 28 58 Z" fill="#d97706" stroke="#92400e" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M28 54 Q80 34 132 54 L80 144 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="64" cy="70" r="10.5" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+            <circle cx="98" cy="72" r="10.5" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+            <circle cx="80" cy="104" r="11" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+            <ellipse cx="81" cy="58" rx="6" ry="3.5" fill="#16a34a"/>
+          </svg>`
+      },
+      {
+        id: "triangle_sandwich",
+        shapeId: "triangle",
+        label: "Sandwich",
+        svg: `
+          <svg viewBox="10 20 140 124" role="img" aria-label="Sandwich">
+            <polygon points="80,26 144,124 16,124" fill="#d97706" stroke="#92400e" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M22 124 Q34 138 48 126 Q64 140 80 126 Q96 140 112 126 Q126 138 138 124 Z" fill="#22c55e" stroke="#15803d" stroke-width="3.5"/>
+            <rect x="42" y="122" width="32" height="10" rx="5" fill="#ef4444"/>
+            <rect x="86" y="122" width="32" height="10" rx="5" fill="#facc15"/>
+            <polygon points="80,34 136,120 24,120" fill="#fef3c7" stroke="#b45309" stroke-width="5.5" stroke-linejoin="round"/>
+            <circle cx="72" cy="84" r="3" fill="#d97706" opacity="0.35"/>
+            <circle cx="92" cy="96" r="3.5" fill="#d97706" opacity="0.35"/>
+            <circle cx="64" cy="102" r="2.5" fill="#d97706" opacity="0.35"/>
+          </svg>`
+      },
+      {
+        id: "triangle_tent",
+        shapeId: "triangle",
+        label: "Tent",
+        svg: `
+          <svg viewBox="4 12 152 134" role="img" aria-label="Tent">
+            <line x1="80" y1="16" x2="80" y2="38" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+            <polygon points="80,16 108,24 80,32" fill="#ef4444"/>
+            <polygon points="80,34 146,138 14,138" fill="#38bdf8" stroke="#0369a1" stroke-width="5.5" stroke-linejoin="round"/>
+            <polygon points="80,34 114,138 46,138" fill="#facc15" stroke="#0369a1" stroke-width="3"/>
+            <polygon points="80,76 102,138 58,138" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="10" y1="138" x2="150" y2="138" stroke="#16a34a" stroke-width="7.5" stroke-linecap="round"/>
+          </svg>`
+      },
+
+      /* ---------- SQUARE (3) ---------- */
+      {
+        id: "square_window",
+        shapeId: "square",
+        label: "Window",
+        svg: `
+          <svg viewBox="10 14 140 134" role="img" aria-label="Window">
+            <rect x="24" y="20" width="112" height="112" rx="8" fill="#f97316" stroke="#9a3412" stroke-width="5.5"/>
+            <rect x="34" y="30" width="92" height="92" fill="#7dd3fc"/>
+            <circle cx="52" cy="48" r="10.5" fill="#fde047"/>
+            <path d="M90 54 Q96 44 106 48 Q114 48 114 56 Q114 62 104 62 H92 Q86 62 90 54 Z" fill="#ffffff"/>
+            <rect x="76" y="28" width="8" height="96" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+            <rect x="32" y="72" width="96" height="8" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+            <rect x="16" y="128" width="128" height="14" rx="6" fill="#fb923c" stroke="#9a3412" stroke-width="4"/>
+          </svg>`
+      },
+      {
+        id: "square_gift",
+        shapeId: "square",
+        label: "Gift Box",
+        svg: `
+          <svg viewBox="20 16 120 136" role="img" aria-label="Gift Box">
+            <ellipse cx="62" cy="34" rx="18" ry="11" transform="rotate(-24 62 34)" fill="#facc15" stroke="#b45309" stroke-width="4.5"/>
+            <ellipse cx="98" cy="34" rx="18" ry="11" transform="rotate(24 98 34)" fill="#facc15" stroke="#b45309" stroke-width="4.5"/>
+            <rect x="28" y="42" width="104" height="104" rx="8" fill="#ec4899" stroke="#9d174d" stroke-width="5.5"/>
+            <rect x="70" y="42" width="20" height="104" fill="#facc15" stroke="#b45309" stroke-width="3"/>
+            <rect x="28" y="84" width="104" height="20" fill="#facc15" stroke="#b45309" stroke-width="3"/>
+            <circle cx="80" cy="40" r="8.5" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: "square_chess",
+        shapeId: "square",
+        label: "Chessboard",
+        svg: `
+          <svg viewBox="12 12 136 136" role="img" aria-label="Chessboard">
+            <rect x="18" y="18" width="124" height="124" rx="8" fill="#b45309" stroke="#78350f" stroke-width="5.5"/>
+            <g transform="translate(28,28)">
+              <rect x="0" y="0" width="104" height="104" fill="#ffffff"/>
+              <rect x="26" y="0" width="26" height="26" fill="#1e293b"/>
+              <rect x="78" y="0" width="26" height="26" fill="#1e293b"/>
+              <rect x="0" y="26" width="26" height="26" fill="#1e293b"/>
+              <rect x="52" y="26" width="26" height="26" fill="#1e293b"/>
+              <rect x="26" y="52" width="26" height="26" fill="#1e293b"/>
+              <rect x="78" y="52" width="26" height="26" fill="#1e293b"/>
+              <rect x="0" y="78" width="26" height="26" fill="#1e293b"/>
+              <rect x="52" y="78" width="26" height="26" fill="#1e293b"/>
+              <rect x="0" y="0" width="104" height="104" fill="none" stroke="#451a03" stroke-width="3.5"/>
+            </g>
+          </svg>`
+      },
+
+      /* ---------- RECTANGLE (3) ---------- */
+      {
+        id: "rect_door",
+        shapeId: "rectangle",
+        label: "Door",
+        svg: `
+          <svg viewBox="28 8 104 144" role="img" aria-label="Door">
+            <rect x="36" y="14" width="88" height="132" rx="6" fill="#78350f" stroke="#451a03" stroke-width="4.5"/>
+            <rect x="44" y="22" width="72" height="122" rx="4" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+            <rect x="54" y="34" width="52" height="40" rx="4" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+            <rect x="54" y="88" width="52" height="44" rx="4" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+            <circle cx="104" cy="82" r="7.5" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+          </svg>`
+      },
+      {
+        id: "rect_notebook",
+        shapeId: "rectangle",
+        label: "Notebook",
+        svg: `
+          <svg viewBox="20 12 118 136" role="img" aria-label="Notebook">
+            <rect x="36" y="18" width="96" height="124" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="5.5"/>
+            <rect x="52" y="36" width="64" height="34" rx="5" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+            <line x1="60" y1="48" x2="108" y2="48" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="60" y1="59" x2="96" y2="59" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <g fill="#e2e8f0" stroke="#475569" stroke-width="3">
+              <rect x="26" y="32" width="18" height="9" rx="4"/>
+              <rect x="26" y="56" width="18" height="9" rx="4"/>
+              <rect x="26" y="80" width="18" height="9" rx="4"/>
+              <rect x="26" y="104" width="18" height="9" rx="4"/>
+              <rect x="26" y="124" width="18" height="9" rx="4"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "rect_tv",
+        shapeId: "rectangle",
+        label: "TV",
+        svg: `
+          <svg viewBox="8 12 144 132" role="img" aria-label="Television">
+            <line x1="80" y1="44" x2="54" y2="20" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="80" y1="44" x2="106" y2="20" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="54" cy="20" r="5.5" fill="#ef4444"/>
+            <circle cx="106" cy="20" r="5.5" fill="#ef4444"/>
+            <rect x="14" y="42" width="132" height="86" rx="10" fill="#334155" stroke="#0f172a" stroke-width="5.5"/>
+            <rect x="24" y="52" width="94" height="66" rx="5" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+            <circle cx="52" cy="74" r="10.5" fill="#fde047"/>
+            <path d="M26 116 L54 88 L78 106 L98 84 L116 116 Z" fill="#22c55e"/>
+            <circle cx="132" cy="68" r="6" fill="#facc15"/>
+            <circle cx="132" cy="88" r="6" fill="#fb923c"/>
+            <rect x="54" y="128" width="52" height="10" rx="4" fill="#1e293b"/>
+          </svg>`
+      },
+
+      /* ---------- SEMICIRCLE (2) ---------- */
+      {
+        id: "semi_watermelon",
+        shapeId: "semicircle",
+        label: "Watermelon",
+        svg: `
+          <svg viewBox="10 48 140 80" role="img" aria-label="Watermelon Slice">
+            <path d="M16 56 A64 64 0 0 0 144 56 Z" fill="#16a34a" stroke="#14532d" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M24 56 A56 56 0 0 0 136 56 Z" fill="#bbf7d0"/>
+            <path d="M31 56 A49 49 0 0 0 129 56 Z" fill="#ef4444"/>
+            <ellipse cx="56" cy="74" rx="3.8" ry="6.2" transform="rotate(24 56 74)" fill="#1e293b"/>
+            <ellipse cx="80" cy="84" rx="3.8" ry="6.2" fill="#1e293b"/>
+            <ellipse cx="104" cy="74" rx="3.8" ry="6.2" transform="rotate(-24 104 74)" fill="#1e293b"/>
+            <ellipse cx="68" cy="66" rx="3.2" ry="5.2" fill="#1e293b"/>
+            <ellipse cx="92" cy="66" rx="3.2" ry="5.2" fill="#1e293b"/>
+          </svg>`
+      },
+      {
+        id: "semi_rainbow",
+        shapeId: "semicircle",
+        label: "Rainbow",
+        svg: `
+          <svg viewBox="6 44 148 92" role="img" aria-label="Rainbow">
+            <path d="M20 112 A60 60 0 0 1 140 112" fill="none" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+            <path d="M30 112 A50 50 0 0 1 130 112" fill="none" stroke="#f97316" stroke-width="10" stroke-linecap="round"/>
+            <path d="M39 112 A41 41 0 0 1 121 112" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+            <path d="M48 112 A32 32 0 0 1 112 112" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round"/>
+            <path d="M57 112 A23 23 0 0 1 103 112" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+            <g fill="#ffffff" stroke="#94a3b8" stroke-width="3">
+              <circle cx="24" cy="116" r="14"/>
+              <circle cx="40" cy="114" r="16"/>
+              <circle cx="52" cy="118" r="12"/>
+              <circle cx="108" cy="118" r="12"/>
+              <circle cx="122" cy="114" r="16"/>
+              <circle cx="136" cy="116" r="14"/>
+            </g>
+          </svg>`
+      },
+
+      /* ---------- STAR (2) ---------- */
+      {
+        id: "star_starfish",
+        shapeId: "star",
+        label: "Starfish",
+        svg: `
+          <svg viewBox="12 10 136 130" role="img" aria-label="Starfish">
+            <path d="M80 16 L97 56 L140 60 L108 88 L118 132 L80 109 L42 132 L52 88 L20 60 L63 56 Z"
+                  fill="#fb7185" stroke="#be123c" stroke-width="6.5" stroke-linejoin="round"/>
+            <circle cx="80" cy="40" r="3.8" fill="#fef08a"/>
+            <circle cx="116" cy="68" r="3.8" fill="#fef08a"/>
+            <circle cx="44" cy="68" r="3.8" fill="#fef08a"/>
+            <circle cx="70" cy="76" r="4.8" fill="#1e293b"/>
+            <circle cx="90" cy="76" r="4.8" fill="#1e293b"/>
+            <path d="M71 88 Q80 96 89 88" fill="none" stroke="#881337" stroke-width="3.8" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: "star_wand",
+        shapeId: "star",
+        label: "Magic Wand",
+        svg: `
+          <svg viewBox="16 12 132 136" role="img" aria-label="Magic Wand">
+            <line x1="74" y1="78" x2="26" y2="138" stroke="#7e22ce" stroke-width="12" stroke-linecap="round"/>
+            <line x1="74" y1="78" x2="26" y2="138" stroke="#c084fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 10"/>
+            <polygon points="94,18 108,48 140,52 116,74 122,106 94,90 66,106 72,74 48,52 80,48"
+                     fill="#facc15" stroke="#b45309" stroke-width="5.5" stroke-linejoin="round"/>
+            <circle cx="44" cy="32" r="5.5" fill="#38bdf8"/>
+            <circle cx="136" cy="28" r="5" fill="#f472b6"/>
+            <circle cx="138" cy="108" r="4.5" fill="#4ade80"/>
+          </svg>`
+      },
+
+      /* ---------- CYLINDER (3) ---------- */
+      {
+        id: "cyl_drum",
+        shapeId: "cylinder",
+        label: "Drum",
+        svg: `
+          <svg viewBox="20 16 120 134" role="img" aria-label="Drum">
+            <line x1="36" y1="22" x2="96" y2="54" stroke="#b45309" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="96" cy="54" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+            <line x1="124" y1="22" x2="66" y2="54" stroke="#b45309" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="66" cy="54" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+            <path d="M28 58 V120 A52 20 0 0 0 132 120 V58 Z" fill="#ef4444" stroke="#991b1b" stroke-width="5" stroke-linejoin="round"/>
+            <polyline points="29,76 48,118 68,74 88,118 108,74 131,114" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M28 114 A52 20 0 0 0 132 114 V124 A52 20 0 0 1 28 124 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+            <ellipse cx="80" cy="58" rx="52" ry="20" fill="#fef9c3" stroke="#2563eb" stroke-width="5"/>
+          </svg>`
+      },
+      {
+        id: "cyl_bottle",
+        shapeId: "cylinder",
+        label: "Water Bottle",
+        svg: `
+          <svg viewBox="40 10 80 140" role="img" aria-label="Water Bottle">
+            <rect x="64" y="16" width="32" height="18" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="4.5"/>
+            <path d="M62 34 L50 52 H110 L98 34 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M50 52 V134 A30 10 0 0 0 110 134 V52 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="5"/>
+            <rect x="52" y="76" width="56" height="32" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+            <path d="M64 92 Q72 84 80 92 T96 92" fill="none" stroke="#0ea5e9" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="58" y="58" width="7" height="72" rx="3.5" fill="#ffffff" opacity="0.45"/>
+          </svg>`
+      },
+      {
+        id: "cyl_candle",
+        shapeId: "cylinder",
+        label: "Candle",
+        svg: `
+          <svg viewBox="28 10 104 144" role="img" aria-label="Candle">
+            <path d="M80 14 C94 34 94 48 80 54 C66 48 66 34 80 14 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+            <path d="M80 28 C86 38 86 46 80 50 C74 46 74 38 80 28 Z" fill="#fef08a"/>
+            <line x1="80" y1="52" x2="80" y2="62" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M52 64 V134 A28 10 0 0 0 108 134 V64 Z" fill="#f472b6" stroke="#be185d" stroke-width="5"/>
+            <ellipse cx="80" cy="64" rx="28" ry="9" fill="#fbcfe8" stroke="#be185d" stroke-width="4"/>
+            <path d="M58 70 V86 A5 5 0 0 0 68 86 V72" fill="#fbcfe8" stroke="#be185d" stroke-width="2.5"/>
+            <path d="M92 70 V82 A4 4 0 0 0 100 82 V70" fill="#fbcfe8" stroke="#be185d" stroke-width="2.5"/>
+            <ellipse cx="80" cy="140" rx="46" ry="9" fill="#facc15" stroke="#b45309" stroke-width="4.5"/>
+          </svg>`
+      },
+
+      /* ---------- CONE (3) ---------- */
+      {
+        id: "cone_icecream",
+        shapeId: "cone",
+        label: "Ice Cream",
+        svg: `
+          <svg viewBox="32 10 96 144" role="img" aria-label="Ice Cream Cone">
+            <polygon points="44,72 116,72 80,148" fill="#f59e0b" stroke="#b45309" stroke-width="5" stroke-linejoin="round"/>
+            <line x1="56" y1="74" x2="90" y2="124" stroke="#b45309" stroke-width="2.5" opacity="0.6"/>
+            <line x1="104" y1="74" x2="70" y2="124" stroke="#b45309" stroke-width="2.5" opacity="0.6"/>
+            <circle cx="80" cy="56" r="34" fill="#f472b6" stroke="#be185d" stroke-width="4.5"/>
+            <circle cx="52" cy="70" r="12" fill="#f472b6" stroke="#be185d" stroke-width="3.5"/>
+            <circle cx="80" cy="74" r="13" fill="#f472b6" stroke="#be185d" stroke-width="3.5"/>
+            <circle cx="108" cy="70" r="12" fill="#f472b6" stroke="#be185d" stroke-width="3.5"/>
+            <ellipse cx="80" cy="64" rx="31" ry="16" fill="#f472b6"/>
+            <circle cx="80" cy="24" r="10.5" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: "cone_cap",
+        shapeId: "cone",
+        label: "Birthday Cap",
+        svg: `
+          <svg viewBox="20 8 120 144" role="img" aria-label="Birthday Cap">
+            <path d="M80 28 L130 132 A50 16 0 0 1 30 132 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="5.5" stroke-linejoin="round"/>
+            <circle cx="80" cy="66" r="7.5" fill="#fde047"/>
+            <circle cx="62" cy="96" r="8" fill="#4ade80"/>
+            <circle cx="98" cy="96" r="8" fill="#38bdf8"/>
+            <circle cx="80" cy="120" r="7.5" fill="#fb7185"/>
+            <circle cx="80" cy="24" r="13.5" fill="#facc15" stroke="#ca8a04" stroke-width="4.5"/>
+            <path d="M28 132 Q80 150 132 132" fill="none" stroke="#f472b6" stroke-width="8.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: "cone_traffic",
+        shapeId: "cone",
+        label: "Traffic Cone",
+        svg: `
+          <svg viewBox="14 16 132 132" role="img" aria-label="Traffic Cone">
+            <rect x="20" y="124" width="120" height="18" rx="6" fill="#ea580c" stroke="#9a3412" stroke-width="5"/>
+            <polygon points="72,22 88,22 124,126 36,126" fill="#f97316" stroke="#9a3412" stroke-width="5" stroke-linejoin="round"/>
+            <polygon points="62,52 98,52 104,70 56,70" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <polygon points="50,88 110,88 116,106 44,106" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          </svg>`
+      }
+    ];
+
+    /* =========================================================================
+       3. OFFLINE AUDIO ENGINE (Web Audio API + Loud Web Speech API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === "suspended") ctx.resume();
+        } catch (e) {
+          return null;
+        }
+        return ctx;
+      }
+
+      function playTone(freq, startOffset, duration, type = "triangle", volume = 0.24) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + startOffset;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (e) {}
+      }
+
+      function playCorrect() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.08, 0.28, "triangle", 0.24));
+      }
+
+      function playWrong() {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } catch (e) {}
+      }
+
+      function playBouncePop() {
+        playTone(460, 0, 0.12, "sine", 0.18);
+        playTone(640, 0.05, 0.14, "sine", 0.16);
+      }
+
+      function playMilestone() {
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => playTone(f, i * 0.075, 0.34, "triangle", 0.26));
+      }
+
+      function playVictory() {
+        const notes = [
+          [523.25, 0.0, 0.18],
+          [659.25, 0.14, 0.18],
+          [783.99, 0.28, 0.18],
+          [1046.5, 0.44, 0.42],
+          [783.99, 0.64, 0.18],
+          [1046.5, 0.80, 0.65]
+        ];
+        notes.forEach(([f, t, d]) => playTone(f, t, d, "triangle", 0.26));
+      }
+
+      function speak(text) {
+        if (!enabled) return;
+        try {
+          if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "en-US";
+            utter.volume = 1.0;
+            utter.rate = 0.9;
+            utter.pitch = 1.08;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+        if (!enabled && "speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function isEnabled() { return enabled; }
+
+      return { playCorrect, playWrong, playBouncePop, playMilestone, playVictory, speak, setEnabled, isEnabled };
+    })();
+
+    /* =========================================================================
+       4. CONFETTI PARTICLE SYSTEM
+       ========================================================================= */
+    const Confetti = (() => {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+      const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#facc15"];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function burst(count = 55, originY = 0.56) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height * originY;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 9.5;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 70,
+            y: cy + (Math.random() - 0.5) * 35,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4.5,
+            size: 6 + Math.random() * 7,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            isCircle: Math.random() > 0.45,
+            life: 1.0
+          });
+        }
+        if (!rafId) tick();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.015;
+          if (p.life <= 0 || p.y > canvas.height + 24) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.isCircle) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          ctx.restore();
+        }
+        rafId = particles.length > 0 ? requestAnimationFrame(tick) : null;
+      }
+
+      return { burst };
+    })();
+
+    /* =========================================================================
+       5. TRUE FISHER-YATES SHUFFLE WITH ANTI-CONSECUTIVE-SHAPE GUARANTEE
+       ========================================================================= */
+    function fisherYates(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Generates a freshly shuffled 25-question sequence where the same shape
+     * NEVER appears twice in a row.
+     */
+    function buildShuffledQueue25() {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const candidate = fisherYates(QUESTIONS_25);
+        let hasAdjacentSame = false;
+        for (let i = 1; i < candidate.length; i++) {
+          if (candidate[i].shapeId === candidate[i - 1].shapeId) {
+            hasAdjacentSame = true;
+            break;
+          }
+        }
+        if (!hasAdjacentSame) return candidate;
+      }
+
+      // Deterministic repair fallback
+      const pool = fisherYates(QUESTIONS_25);
+      const result = [];
+      while (pool.length > 0) {
+        const lastShape = result.length > 0 ? result[result.length - 1].shapeId : null;
+        const idx = pool.findIndex((q) => q.shapeId !== lastShape);
+        if (idx !== -1) {
+          result.push(pool.splice(idx, 1)[0]);
+        } else {
+          result.push(pool.shift());
+        }
+      }
+      return result;
+    }
+
+    /* =========================================================================
+       6. GAME STATE & INTERACTION LOGIC
+       ========================================================================= */
+    let queue = [];
+    let currentIdx = 0;
+    let stars = 0;
+    let isLocked = false;
+    let feedbackTimer = null;
+    let milestoneTimer = null;
+    let hasInteracted = false;
+
+    const PRAISE_WORDS = ["Yay!", "Awesome!", "Great job!", "Super!", "Well done!"];
+    const MILESTONE_MESSAGES = {
+      5: "Awesome! 5 Stars! 🌟",
+      10: "Super! 10 Stars! 🌟",
+      15: "Brilliant! 15 Stars! 🌟",
+      20: "Almost There! 20 Stars! 🌟"
+    };
+
+    // DOM References
+    const progressTextEl = document.getElementById("progress-text");
+    const progressFillEl = document.getElementById("progress-fill");
+    const scoreTextEl = document.getElementById("score-text");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const iconSoundOn = document.getElementById("icon-sound-on");
+    const iconSoundOff = document.getElementById("icon-sound-off");
+    const restartShuffleBtn = document.getElementById("restart-shuffle-btn");
+    const shapeTapBtn = document.getElementById("shape-tap-btn");
+    const shapeNameTextEl = document.getElementById("shape-name-text");
+    const speakBtn = document.getElementById("speak-btn");
+    const optionsGridEl = document.getElementById("options-grid");
+    const feedbackPillEl = document.getElementById("feedback-pill");
+    const milestoneToastEl = document.getElementById("milestone-toast");
+    const endOverlayEl = document.getElementById("end-overlay");
+    const finalStarsTextEl = document.getElementById("final-stars-text");
+    const playAgainBtn = document.getElementById("play-again-btn");
+
+    function vibrateWrong() {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate([120, 60, 120]);
+        }
+      } catch (e) {}
+    }
+
+    function showFeedbackPill(text, type) {
+      clearTimeout(feedbackTimer);
+      feedbackPillEl.textContent = text;
+      feedbackPillEl.className = `feedback-pill show ${type}`;
+      feedbackTimer = setTimeout(() => {
+        feedbackPillEl.classList.remove("show");
+      }, 1100);
+    }
+
+    function showMilestone(count) {
+      const msg = MILESTONE_MESSAGES[count];
+      if (!msg) return;
+      clearTimeout(milestoneTimer);
+      milestoneToastEl.textContent = msg;
+      milestoneToastEl.classList.add("show");
+      SoundFX.playMilestone();
+      Confetti.burst(85, 0.45);
+      milestoneTimer = setTimeout(() => {
+        milestoneToastEl.classList.remove("show");
+      }, 1350);
+    }
+
+    function startNewShuffledGame(speakFirst = false) {
+      queue = buildShuffledQueue25();
+      currentIdx = 0;
+      stars = 0;
+      isLocked = false;
+      endOverlayEl.classList.remove("active");
+      scoreTextEl.textContent = "0";
+      renderCurrentQuestion(speakFirst);
+    }
+
+    function renderCurrentQuestion(autoSpeak = false) {
+      const q = queue[currentIdx];
+      const shape = SHAPES[q.shapeId];
+      isLocked = false;
+
+      // Update HUD
+      const total = queue.length;
+      progressTextEl.textContent = `${currentIdx + 1} / ${total}`;
+      const pct = Math.max(4, Math.round(((currentIdx + 1) / total) * 100));
+      progressFillEl.style.width = `${pct}%`;
+
+      // Update Target Shape
+      shapeTapBtn.innerHTML = shape.svg;
+      shapeTapBtn.classList.remove("shape-enter", "bouncing");
+      void shapeTapBtn.offsetWidth;
+      shapeTapBtn.classList.add("shape-enter");
+      shapeNameTextEl.textContent = shape.name;
+
+      // Pick 2 distractor objects strictly from DIFFERENT shapes
+      const otherShapeQuestions = fisherYates(
+        QUESTIONS_25.filter((item) => item.shapeId !== q.shapeId)
+      );
+      const distractors = [];
+      const usedShapeIds = new Set([q.shapeId]);
+      for (const item of otherShapeQuestions) {
+        if (!usedShapeIds.has(item.shapeId)) {
+          distractors.push(item);
+          usedShapeIds.add(item.shapeId);
+          if (distractors.length === 2) break;
+        }
+      }
+
+      // Shuffle the 3 options
+      const choices = fisherYates([q, ...distractors]);
+
+      // Render 3 Large-Image Option Cards
+      optionsGridEl.innerHTML = "";
+      choices.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        btn.setAttribute("aria-label", opt.label);
+        btn.innerHTML = `
+          <div class="option-svg-box">${opt.svg}</div>
+          <span class="option-label">${opt.label}</span>
+        `;
+        btn.addEventListener("click", () => handleOptionTap(btn, opt, q, shape));
+        optionsGridEl.appendChild(btn);
+      });
+
+      if (autoSpeak && hasInteracted) {
+        SoundFX.speak(`This shape is ${shape.spokenName}`);
+      }
+    }
+
+    function handleOptionTap(cardBtn, chosen, targetQ, targetShape) {
+      hasInteracted = true;
+      if (isLocked) return;
+
+      if (chosen.id === targetQ.id) {
+        // ---- CORRECT TAP ----
+        isLocked = true;
+        stars++;
+        scoreTextEl.textContent = String(stars);
+
+        cardBtn.classList.remove("wrong");
+        cardBtn.classList.add("correct");
+
+        const check = document.createElement("span");
+        check.className = "check-badge";
+        check.setAttribute("aria-hidden", "true");
+        check.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        `;
+        cardBtn.appendChild(check);
+
+        const praise = PRAISE_WORDS[Math.floor(Math.random() * PRAISE_WORDS.length)];
+        SoundFX.playCorrect();
+        SoundFX.speak(`Yes! ${targetQ.label} is ${targetShape.article}!`);
+        showFeedbackPill("Yes! " + praise, "success");
+        Confetti.burst(60, 0.58);
+
+        // Mini-celebration every 5 correct answers (5, 10, 15, 20)
+        const isMilestone = stars % 5 === 0 && stars < queue.length;
+        if (isMilestone) {
+          setTimeout(() => showMilestone(stars), 250);
+        }
+
+        const advanceDelay = isMilestone ? 1600 : 1300;
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < queue.length) {
+            renderCurrentQuestion(false);
+          } else {
+            showVictoryOverlay();
+          }
+        }, advanceDelay);
+      } else {
+        // ---- WRONG TAP ----
+        vibrateWrong();
+        SoundFX.playWrong();
+        showFeedbackPill("Try Again!", "try-again");
+
+        cardBtn.classList.remove("wrong");
+        void cardBtn.offsetWidth;
+        cardBtn.classList.add("wrong");
+
+        setTimeout(() => {
+          cardBtn.classList.remove("wrong");
+        }, 520);
+      }
+    }
+
+    function showVictoryOverlay() {
+      finalStarsTextEl.textContent = `${stars} / ${queue.length} Stars`;
+      endOverlayEl.classList.add("active");
+      SoundFX.playVictory();
+      setTimeout(() => {
+        SoundFX.speak("Hooray! You matched all twenty five shapes! Champion!");
+      }, 380);
+      Confetti.burst(110, 0.4);
+      setTimeout(() => Confetti.burst(85, 0.55), 420);
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE BUTTON LISTENERS
+       ========================================================================= */
+    function bounceAndSpeakShape() {
+      hasInteracted = true;
+      const q = queue[currentIdx];
+      if (!q) return;
+      const shape = SHAPES[q.shapeId];
+
+      // Bounce main shape
+      shapeTapBtn.classList.remove("bouncing");
+      void shapeTapBtn.offsetWidth;
+      shapeTapBtn.classList.add("bouncing");
+
+      // Ripple speaker button
+      speakBtn.classList.remove("speaking-pulse");
+      void speakBtn.offsetWidth;
+      speakBtn.classList.add("speaking-pulse");
+
+      SoundFX.playBouncePop();
+      SoundFX.speak(`This shape is ${shape.spokenName}`);
+    }
+
+    shapeTapBtn.addEventListener("click", bounceAndSpeakShape);
+    speakBtn.addEventListener("click", bounceAndSpeakShape);
+
+    soundToggleBtn.addEventListener("click", () => {
+      hasInteracted = true;
+      const next = !SoundFX.isEnabled();
+      SoundFX.setEnabled(next);
+      if (next) {
+        soundToggleBtn.classList.remove("muted");
+        iconSoundOn.style.display = "block";
+        iconSoundOff.style.display = "none";
+        SoundFX.speak("Sound on");
+      } else {
+        soundToggleBtn.classList.add("muted");
+        iconSoundOn.style.display = "none";
+        iconSoundOff.style.display = "block";
+      }
+    });
+
+    restartShuffleBtn.addEventListener("click", () => {
+      hasInteracted = true;
+      SoundFX.playBouncePop();
+      startNewShuffledGame(true);
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      hasInteracted = true;
+      startNewShuffledGame(true);
+    });
+
+    // Launch with a fresh shuffle on every page load/refresh
+    window.onload = function () {
+      startNewShuffledGame(false);
+    };
+  </script>
+</body>
+</html>
