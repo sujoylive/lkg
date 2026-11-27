@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SCIENCE ACADEMY - SUJOY SIR - FRUITS</title>
+  <style>
+    /* =========================================================================
+       1. STRICT FIXED-SCREEN, NO-ZOOM, ZERO-SCROLL BASE & DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --app-h: 100dvh;
+      --banner-top: #21094e;
+      --banner-bottom: #3a1078;
+      --banner-gold: #facc15;
+      --text-main: #1e1b4b;
+      --success: #10b981;
+      --success-dark: #047857;
+      --success-bg: #d1fae5;
+      --danger: #f43f5e;
+      --danger-dark: #be123c;
+      --danger-bg: #ffe4e6;
+      --font-ui: "Nunito", "Fredoka", "Comic Sans MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-banner: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: var(--app-h);
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: var(--font-ui);
+      background: linear-gradient(180deg, #f3f6ff 0%, #e8eeff 100%);
+      color: var(--text-main);
+    }
+
+    /* Fullscreen Confetti Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* =========================================================================
+       2. MOBILE-FIRST PORTRAIT APP SHELL (4 STRICT NON-OVERLAPPING ROWS)
+       ========================================================================= */
+    #app {
+      position: relative;
+      max-width: 480px;
+      width: 100%;
+      height: var(--app-h);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: max(6px, env(safe-area-inset-top, 6px)) clamp(8px, 2.8vw, 14px) max(8px, env(safe-area-inset-bottom, 8px));
+      box-sizing: border-box;
+      gap: clamp(6px, 1.1dvh, 12px);
+      background: linear-gradient(180deg, #f3f6ff 0%, #e8eeff 100%);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #dbeafe 0%, #e0e7ff 55%, #f1f5f9 100%);
+      }
+      #app {
+        height: min(96dvh, 840px);
+        border-radius: 26px;
+        box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.88);
+        padding: 10px 12px 12px;
+      }
+    }
+
+    /* =========================================================================
+       ROW 1: COMPACT BRANDED TOP BANNER (~68px - 76px)
+       ========================================================================= */
+    .academy-banner {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 20;
+      height: clamp(56px, 9.8dvh, 80px);
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 2.5vw, 12px);
+      padding: clamp(4px, 0.8dvh, 8px) clamp(10px, 3vw, 14px);
+      background: linear-gradient(135deg, var(--banner-top) 0%, var(--banner-bottom) 100%);
+      border-radius: clamp(12px, 2dvh, 18px);
+      border: 1.5px solid rgba(250, 204, 21, 0.5);
+      box-shadow: 0 5px 14px rgba(20, 5, 56, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      font-family: var(--font-banner);
+    }
+
+    .banner-logo {
+      flex: 0 0 auto;
+      width: clamp(44px, 7.6dvh, 60px);
+      height: clamp(44px, 7.6dvh, 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+    }
+
+    .banner-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .banner-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.08;
+    }
+
+    .banner-title {
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.88rem, min(4.3vw, 2.3dvh), 1.22rem);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .banner-teacher {
+      color: var(--banner-gold);
+      font-weight: 900;
+      font-size: clamp(0.62rem, min(2.7vw, 1.55dvh), 0.82rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .banner-subject {
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.82rem, min(3.8vw, 2.1dvh), 1.12rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .banner-practice {
+      color: #fde047;
+      font-weight: 800;
+      font-size: clamp(0.54rem, 1.15dvh, 0.65rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 1px;
+      opacity: 0.92;
+    }
+
+    /* =========================================================================
+       ROW 2: SLIM HUD BAR (ZERO OVERLAP ABOVE PHOTO STAGE)
+       ========================================================================= */
+    .hud-bar {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 20;
+      height: clamp(34px, 5.2dvh, 44px);
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 2vw, 10px);
+      background: #ffffff;
+      border: 2px solid #dbeafe;
+      border-radius: 999px;
+      padding: 3px 6px 3px 8px;
+      box-shadow: 0 3px 10px rgba(38, 11, 92, 0.08);
+    }
+
+    .round-pill {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .progress-track {
+      flex: 1 1 auto;
+      min-width: 24px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #facc15 0%, #fb923c 50%, #10b981 100%);
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-counter {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      color: #b45309;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .hud-btn {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.92rem;
+      line-height: 1;
+      box-shadow: 0 2px 0 #0284c7;
+      transition: transform 0.1s ease;
+    }
+
+    .hud-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: none;
+    }
+
+    .hud-btn.shuffle-btn {
+      background: #fae8ff;
+      border-color: #c084fc;
+      color: #7e22ce;
+      box-shadow: 0 2px 0 #9333ea;
+    }
+
+    .hud-btn.muted {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #64748b;
+      box-shadow: 0 2px 0 #64748b;
+    }
+
+    /* =========================================================================
+       ROW 3: MIDDLE PHOTO STAGE (STRICTLY CONTAINED, ZERO OVERFLOW)
+       ========================================================================= */
+    .photo-stage {
+      flex: 1 1 0%;
+      min-height: 0;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-card {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(38, 11, 92, 0.12);
+      background: #ffffff;
+    }
+
+    /* Dedicated Image Viewport (Contains photo strictly inside bounds) */
+    .image-viewport {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fruit-photo {
+      position: absolute;
+      inset: 8px;
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      object-fit: contain;
+      object-position: center;
+      border-radius: 12px;
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.95) translateZ(0);
+      transition: opacity 0.16s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    .fruit-photo.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateZ(0);
+    }
+
+    .image-viewport.photo-bounce .fruit-photo.active,
+    .image-viewport.photo-bounce .offline-fallback {
+      animation: gentleBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Smooth Shimmer Skeleton Loader */
+    .shimmer-loader {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, #e2e8f0 25%, #f8fafc 48%, #e2e8f0 70%);
+      background-size: 220% 100%;
+      animation: shimmerMove 1.25s linear infinite;
+      z-index: 2;
+    }
+
+    .shimmer-loader.hidden {
+      display: none;
+    }
+
+    /* Graceful Offline Fallback (Shown ONLY if offline/fetch fails) */
+    .offline-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(circle at 50% 45%, #ffffff 35%, #eef2ff 100%);
+      z-index: 3;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .offline-fallback.show {
+      display: flex;
+    }
+
+    .offline-emoji {
+      font-size: clamp(4.6rem, 22vw, 6.8rem);
+      line-height: 1;
+      filter: drop-shadow(0 8px 14px rgba(30, 27, 75, 0.16));
+    }
+
+    .offline-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    /* Small Feedback Pill inside Image Viewport (Top-Left) */
+    .feedback-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .feedback-pill.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .feedback-pill.success {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.42);
+    }
+
+    .feedback-pill.try-again {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Dedicated Bottom Strip Inside Photo Card (Speaker NEVER blocks photo or HUD) */
+    .photo-strip {
+      flex: 0 0 auto;
+      height: clamp(40px, 6.4dvh, 54px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(10px, 3.2vw, 16px);
+      background: #f8f9ff;
+      border-top: 1px solid #ecefff;
+      gap: 10px;
+    }
+
+    .strip-hint {
+      font-size: clamp(0.78rem, min(3.5vw, 1.9dvh), 0.98rem);
+      font-weight: 800;
+      color: #4338ca;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .speak-btn {
+      flex: 0 0 auto;
+      width: clamp(34px, 5.2dvh, 44px);
+      height: clamp(34px, 5.2dvh, 44px);
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(145deg, #fb923c 0%, #f59e0b 50%, #ea580c 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 3px 0 #c2410c, 0 5px 12px rgba(234, 88, 12, 0.36);
+      animation: speakerIdlePulse 2.1s ease-in-out infinite;
+      transition: transform 0.1s ease;
+    }
+
+    .speak-btn:active {
+      transform: translateY(2px) scale(0.95);
+      box-shadow: 0 1px 0 #c2410c;
+    }
+
+    .speak-btn.speaking-ripple {
+      animation: speakerTapRipple 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speak-btn svg {
+      width: 55%;
+      height: 55%;
+      display: block;
+    }
+
+    /* =========================================================================
+       ROW 4: BOTTOM OPTIONS SECTION (3 BIG STACKED ALL-CAPITAL BUTTONS)
+       ========================================================================= */
+    .options-section {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.1dvh, 12px);
+      padding-bottom: 4px;
+    }
+
+    .option-btn {
+      position: relative;
+      width: 100%;
+      height: clamp(44px, 7.6dvh, 66px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: clamp(12px, 2dvh, 18px);
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e1b4b;
+      font-family: inherit;
+      font-size: clamp(1.1rem, min(5.4vw, 3.2dvh), 1.7rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 0 42px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease;
+    }
+
+    .option-btn:nth-child(1) {
+      border-color: #f472b6;
+      box-shadow: 0 4px 0 #ec4899, 0 6px 12px rgba(236, 72, 153, 0.14);
+    }
+
+    .option-btn:nth-child(2) {
+      border-color: #38bdf8;
+      box-shadow: 0 4px 0 #0284c7, 0 6px 12px rgba(2, 132, 199, 0.14);
+    }
+
+    .option-btn:nth-child(3) {
+      border-color: #a78bfa;
+      box-shadow: 0 4px 0 #7c3aed, 0 6px 12px rgba(124, 58, 237, 0.14);
+    }
+
+    .option-btn:active {
+      transform: translateY(3px);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success-dark) !important;
+      background: linear-gradient(180deg, #ecfdf5 0%, var(--success-bg) 100%) !important;
+      color: #065f46 !important;
+      box-shadow: 0 4px 0 var(--success-dark), 0 0 18px rgba(16, 185, 129, 0.45) !important;
+      animation: correctBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger-dark) !important;
+      background: linear-gradient(180deg, #fff1f2 0%, var(--danger-bg) 100%) !important;
+      color: #9f1239 !important;
+      box-shadow: 0 4px 0 var(--danger-dark) !important;
+      animation: wrongShake 0.42s ease-in-out;
+    }
+
+    .check-badge {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(4, 120, 87, 0.4);
+      animation: badgePop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* =========================================================================
+       5. MILESTONE TOAST & CELEBRATION MODAL
+       ========================================================================= */
+    .milestone-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: clamp(1.05rem, 4.8vw, 1.35rem);
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 14px 32px rgba(234, 88, 12, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .milestone-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .end-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 5, 56, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    .end-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .end-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+      border: 5px solid #facc15;
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 0 #eab308, 0 24px 50px rgba(0, 0, 0, 0.38);
+      transform: scale(0.84);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .end-overlay.active .end-card {
+      transform: scale(1);
+    }
+
+    .end-tag {
+      display: inline-block;
+      background: var(--banner-top);
+      color: var(--banner-gold);
+      font-family: var(--font-banner);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .trophy-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 8px;
+      animation: floatSlow 2.3s ease-in-out infinite;
+    }
+
+    .end-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #ea580c;
+      margin: 0 0 4px;
+      text-transform: uppercase;
+    }
+
+    .end-sub {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 14px;
+    }
+
+    .end-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      color: #b45309;
+      font-size: 1.28rem;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .play-again-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #047857, 0 10px 20px rgba(5, 150, 105, 0.34);
+      transition: transform 0.12s ease;
+    }
+
+    .play-again-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #047857;
+    }
+
+    /* =========================================================================
+       6. KEYFRAME ANIMATIONS
+       ========================================================================= */
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @keyframes gentleBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.06); }
+      60% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes photoPopIn {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes correctBounce {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.04) translateY(-2px); }
+      70% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes badgePop {
+      0% { transform: translateY(-50%) scale(0.3); opacity: 0; }
+      75% { transform: translateY(-50%) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-50%) scale(1); opacity: 1; }
+    }
+
+    @keyframes speakerIdlePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 3px 0 #c2410c, 0 0 0 0 rgba(251, 146, 60, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 3px 0 #c2410c, 0 0 0 8px rgba(251, 146, 60, 0); }
+    }
+
+    @keyframes speakerTapRipple {
+      0% { transform: scale(0.92); box-shadow: 0 1px 0 #c2410c, 0 0 0 0 rgba(249, 115, 22, 0.85); }
+      50% { transform: scale(1.14); box-shadow: 0 3px 0 #c2410c, 0 0 0 14px rgba(249, 115, 22, 0); }
+      100% { transform: scale(1); box-shadow: 0 3px 0 #c2410c, 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Milestone Floating Celebration Toast -->
+  <div class="milestone-toast" id="milestone-toast" aria-live="polite"></div>
+
+  <!-- Fixed Mobile-First Portrait App Container -->
+  <main id="app" aria-label="Science Academy Fruits Learning Game">
+    <!-- ==================== ROW 1: TOP BANNER ==================== -->
+    <header class="academy-banner" aria-label="Science Academy Sujoy Sir Fruits">
+      <div class="banner-logo" aria-hidden="true">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="logoBg" cx="50%" cy="68%" r="58%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.58"/>
+              <stop offset="48%" stop-color="#3b1d06" stop-opacity="0.94"/>
+              <stop offset="100%" stop-color="#050408"/>
+            </radialGradient>
+            <radialGradient id="bulbGrad" cx="50%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#fef08a"/>
+              <stop offset="85%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
+            <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="50%" stop-color="#f5b800"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <path id="scienceArc" d="M 22,56 A 38,38 0 0,1 98,56" />
+          </defs>
+          <circle cx="60" cy="60" r="55" fill="url(#logoBg)" stroke="url(#goldBorder)" stroke-width="6.5"/>
+          <circle cx="60" cy="60" r="49" fill="none" stroke="#fef08a" stroke-width="0.9" opacity="0.45"/>
+          <text fill="#fef08a" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="9.5" letter-spacing="1.2">
+            <textPath href="#scienceArc" startOffset="50%" text-anchor="middle">SCIENCE ACADEMY</textPath>
+          </text>
+          <ellipse cx="60" cy="101" rx="32" ry="7.5" fill="#f59e0b" opacity="0.55"/>
+          <ellipse cx="60" cy="100" rx="16" ry="3.8" fill="#fef08a" opacity="0.78"/>
+          <circle cx="60" cy="66" r="20" fill="#f59e0b" opacity="0.28"/>
+          <path d="M60 49 C49 49 44 57 44 65 C44 73 51 77 53 84 L53 91 L67 91 L67 84 C69 77 76 73 76 65 C76 57 71 49 60 49 Z" fill="url(#bulbGrad)"/>
+          <circle cx="60" cy="79.5" r="2.7" fill="#09070d"/>
+          <path d="M57 83.2 C57 82.2 63 82.2 63 83.2 L62.3 91 L61 91 L60.3 97.5 L59.7 97.5 L59 91 L57.7 91 Z" fill="#09070d"/>
+        </svg>
+      </div>
+
+      <div class="banner-text">
+        <div class="banner-title">SCIENCE ACADEMY</div>
+        <div class="banner-teacher">SUJOY SIR</div>
+        <div class="banner-subject">FRUITS</div>
+        <div class="banner-practice">LKG PRACTICE</div>
+      </div>
+    </header>
+
+    <!-- ==================== ROW 2: HUD BAR ==================== -->
+    <section class="hud-bar" aria-label="Game Progress and Controls">
+      <span class="round-pill" id="round-pill">1 / 25</span>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="star-counter" aria-label="Stars earned">
+        <span>⭐</span>
+        <span id="star-count">0</span>
+      </div>
+      <button type="button" class="hud-btn" id="sfx-toggle-btn" aria-label="Toggle Sound Effects" title="Sound Effects On / Off">🔊</button>
+      <button type="button" class="hud-btn shuffle-btn" id="shuffle-restart-btn" aria-label="Shuffle and Restart" title="Shuffle and Restart">🔄</button>
+    </section>
+
+    <!-- ==================== ROW 3: MIDDLE PHOTO STAGE ==================== -->
+    <section class="photo-stage" aria-label="Fruit Photograph">
+      <div class="photo-card">
+        <!-- Dedicated Image Viewport (Strictly Clips Photo Inside) -->
+        <div class="image-viewport" id="image-viewport" role="button" tabindex="0" aria-label="Fruit photograph">
+          <div class="shimmer-loader" id="shimmer-loader" aria-hidden="true"></div>
+          <div id="photo-pool" style="position:absolute;inset:0;pointer-events:none;"></div>
+          <div class="offline-fallback" id="offline-fallback" aria-hidden="true">
+            <span class="offline-emoji" id="offline-emoji">🍎</span>
+            <span class="offline-label">Offline mode</span>
+          </div>
+          <div class="feedback-pill" id="feedback-pill" aria-live="polite"></div>
+        </div>
+
+        <!-- Clean Dedicated Bottom Strip for Speaker-Only Voice Button -->
+        <div class="photo-strip">
+          <span class="strip-hint">Tap speaker to hear</span>
+          <button type="button" class="speak-btn" id="speak-btn" aria-label="Hear fruit name" title="Tap speaker to hear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" opacity="0.28"></polygon>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROW 4: BOTTOM OPTIONS SECTION ==================== -->
+    <section class="options-section" id="options-section" aria-label="Fruit Name Options">
+      <!-- 3 Stacked ALL-CAPITAL Buttons Rendered Here -->
+    </section>
+  </main>
+
+  <!-- ==================== CELEBRATION MODAL (AFTER 25 ROUNDS) ==================== -->
+  <div class="end-overlay" id="end-overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="end-card">
+      <div class="end-tag">SCIENCE ACADEMY • SUJOY SIR</div>
+      <div class="trophy-wrap" aria-hidden="true">
+        <svg viewBox="10 14 100 102" width="92" height="92">
+          <path d="M32 22 H88 V52 C88 72 74 84 60 84 C46 84 32 72 32 52 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M32 30 H18 C16 50 24 60 36 60" fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+          <path d="M88 30 H102 C104 50 96 60 84 60" fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+          <path d="M42 30 V50 C42 60 47 66 52 70" fill="none" stroke="#fef9c3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+          <rect x="52" y="84" width="16" height="14" fill="#eab308" stroke="#ca8a04" stroke-width="3"/>
+          <rect x="34" y="98" width="52" height="12" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <polygon points="60,34 64.5,43 74.5,44.5 67,51.5 69,61.5 60,56.5 51,61.5 53,51.5 45.5,44.5 55.5,43" fill="#ffffff" stroke="#ca8a04" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2 class="end-title" id="end-title">CHAMPION!</h2>
+      <p class="end-sub">You matched all 25 fruits!</p>
+      <div class="end-score">
+        <span>⭐</span>
+        <span id="final-score-text">25 / 25 STARS</span>
+      </div>
+      <button type="button" class="play-again-btn" id="play-again-btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       0. STRICT PINCH-ZOOM, DOUBLE-TAP ZOOM & AUTO-FIT VIEWPORT HEIGHT SYNC
+       ========================================================================= */
+    (function lockMobileViewport() {
+      // Auto-fit to the exact visible screen height of ANY mobile browser / WebView
+      function syncViewportHeight() {
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        document.documentElement.style.setProperty("--app-h", `${Math.round(vh)}px`);
+      }
+      syncViewportHeight();
+      window.addEventListener("resize", syncViewportHeight);
+      window.addEventListener("orientationchange", () => setTimeout(syncViewportHeight, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewportHeight);
+      }
+
+      document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+      document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+      document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 280) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+    })();
+
+    /* =========================================================================
+       1. ALL 15 FRUITS (CURATED SINGLE-FRUIT REAL PHOTOGRAPHS)
+       ========================================================================= */
+    const FRUITS = [
+      { id: "apple",       name: "APPLE",       speak: "Apple",       file: "Red_Apple.jpg",                                    wiki: "Apple",          emoji: "🍎" },
+      { id: "strawberry",  name: "STRAWBERRY",  speak: "Strawberry",  file: "Strawberry_BNC.jpg",                               wiki: "Strawberry",     emoji: "🍓" },
+      { id: "pineapple",   name: "PINEAPPLE",   speak: "Pineapple",   file: "Pineapple_and_cross_section.jpg",                  wiki: "Pineapple",      emoji: "🍍" },
+      { id: "papaya",      name: "PAPAYA",      speak: "Papaya",      file: "Papaya_cross_section_BNC.jpg",                     wiki: "Papaya",         emoji: "🍈" },
+      { id: "orange",      name: "ORANGE",      speak: "Orange",      file: "Orange-Whole-%26-Split.jpg",                       wiki: "Orange_(fruit)", emoji: "🍊" },
+      { id: "blueberry",   name: "BLUEBERRY",   speak: "Blueberry",   file: "Pat_Blueberries.jpg",                              wiki: "Blueberry",      emoji: "🫐" },
+      { id: "kiwi",        name: "KIWI",        speak: "Kiwi",        file: "Kiwi_aka.jpg",                                     wiki: "Kiwifruit",      emoji: "🥝" },
+      { id: "banana",      name: "BANANA",      speak: "Banana",      file: "Bananas_white_background_DS.jpg",                  wiki: "Banana",         emoji: "🍌" },
+      { id: "watermelon",  name: "WATERMELON",  speak: "Watermelon",  file: "Watermelon_cross_BNC.jpg",                         wiki: "Watermelon",     emoji: "🍉" },
+      { id: "mango",       name: "MANGO",       speak: "Mango",       file: "Mango_and_cross_section_edit.jpg",                 wiki: "Mango",          emoji: "🥭" },
+      { id: "avocado",     name: "AVOCADO",     speak: "Avocado",     file: "Avocado_Hass_-_single_and_halved.jpg",             wiki: "Avocado",        emoji: "🥑" },
+      { id: "jackfruit",   name: "JACKFRUIT",   speak: "Jackfruit",   file: "Jackfruit_hanging.jpg",                            wiki: "Jackfruit",      emoji: "🍈" },
+      { id: "grapes",      name: "GRAPES",      speak: "Grapes",      file: "Table_grapes_on_white.jpg",                        wiki: "Grape",          emoji: "🍇" },
+      { id: "pomegranate", name: "POMEGRANATE", speak: "Pomegranate", file: "Pomegranate_fruit_-_whole_and_piece_with_arils.jpg", wiki: "Pomegranate",  emoji: "🍎" },
+      { id: "lichi",       name: "LICHI",       speak: "Lychee",      file: "Litchi_chinensis_fruits.JPG",                      wiki: "Lychee",         emoji: "🍒" }
+    ];
+
+    /**
+     * 3-Tier Resilient Real Photo Loader & Background Preloader:
+     *   Tier 1: Curated single-fruit Wikimedia Commons Special:FilePath (?width=640)
+     *   Tier 2: Wikipedia REST API page summary thumbnail fallback
+     *   Tier 3: Graceful offline emoji + "Offline mode" fallback
+     */
+    const PhotoLoader = (() => {
+      const store = new Map();
+      const listeners = new Set();
+
+      function buildCommonsUrl(file) {
+        return `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=640`;
+      }
+
+      function upgradeTo640(url) {
+        if (!url) return null;
+        return /\/\d+px-/.test(url) ? url.replace(/\/\d+px-/, "/640px-") : url;
+      }
+
+      // Loads AND pre-decodes the image off the main thread so switching is instant (0ms lag)
+      function preloadAndDecodeImage(url, altText) {
+        return new Promise((resolve, reject) => {
+          if (!url) return reject(new Error("Missing URL"));
+          const img = new Image();
+          img.className = "fruit-photo";
+          img.alt = altText;
+          img.draggable = false;
+          img.decoding = "async";
+          img.onload = () => {
+            if (typeof img.decode === "function") {
+              img.decode().then(() => resolve({ url, img })).catch(() => resolve({ url, img }));
+            } else {
+              resolve({ url, img });
+            }
+          };
+          img.onerror = () => reject(new Error("Image load failed"));
+          img.src = url;
+        });
+      }
+
+      function notify(fruitId) {
+        const state = store.get(fruitId);
+        listeners.forEach((fn) => {
+          try { fn(fruitId, state); } catch (e) {}
+        });
+      }
+
+      async function fetchWikiFallbackUrls(wikiSlug) {
+        try {
+          const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiSlug)}`;
+          const resp = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!resp.ok) return [];
+          const data = await resp.json();
+          const thumb = data.thumbnail && data.thumbnail.source ? data.thumbnail.source : null;
+          const orig = data.originalimage && data.originalimage.source ? data.originalimage.source : null;
+          const crisp = upgradeTo640(thumb);
+          const urls = [];
+          if (crisp) urls.push(crisp);
+          if (thumb && thumb !== crisp) urls.push(thumb);
+          if (orig && !urls.includes(orig)) urls.push(orig);
+          return urls;
+        } catch (err) {
+          return [];
+        }
+      }
+
+      async function fetchFruit(fruit) {
+        const existing = store.get(fruit.id);
+        if (existing) return existing;
+        store.set(fruit.id, { status: "loading", url: null, imgEl: null });
+
+        let loaded = null;
+
+        // Tier 1: Curated single-fruit Wikimedia Commons photo
+        try {
+          loaded = await preloadAndDecodeImage(buildCommonsUrl(fruit.file), fruit.name);
+        } catch (err) {
+          loaded = null;
+        }
+
+        // Tier 2: Wikipedia REST API summary thumbnail fallback
+        if (!loaded) {
+          const fallbackUrls = await fetchWikiFallbackUrls(fruit.wiki);
+          for (const candidate of fallbackUrls) {
+            try {
+              loaded = await preloadAndDecodeImage(candidate, fruit.name);
+              break;
+            } catch (err) {}
+          }
+        }
+
+        // Mount pre-decoded <img> into the photo pool once so future switches are instant GPU toggles
+        if (loaded && loaded.img) {
+          const poolEl = document.getElementById("photo-pool");
+          if (poolEl) poolEl.appendChild(loaded.img);
+          store.set(fruit.id, { status: "ready", url: loaded.url, imgEl: loaded.img });
+        } else {
+          // Tier 3: Offline emoji fallback if both tiers fail
+          store.set(fruit.id, { status: "offline", url: null, imgEl: null });
+        }
+
+        notify(fruit.id);
+        return store.get(fruit.id);
+      }
+
+      // Preloads in exact deck order with 3-slot concurrency so upcoming rounds never fight bandwidth
+      function preloadInDeckOrder(orderedDeck) {
+        const seen = new Set();
+        const queue = [];
+        for (const fruit of orderedDeck) {
+          if (!seen.has(fruit.id)) {
+            seen.add(fruit.id);
+            queue.push(fruit);
+          }
+        }
+        for (const fruit of FRUITS) {
+          if (!seen.has(fruit.id)) {
+            seen.add(fruit.id);
+            queue.push(fruit);
+          }
+        }
+
+        const CONCURRENCY = 3;
+        let cursor = 0;
+        function runWorker() {
+          if (cursor >= queue.length) return;
+          const nextFruit = queue[cursor++];
+          fetchFruit(nextFruit).finally(runWorker);
+        }
+        for (let i = 0; i < CONCURRENCY; i++) {
+          runWorker();
+        }
+      }
+
+      function get(fruitId) {
+        return store.get(fruitId) || { status: "loading", url: null, imgEl: null };
+      }
+
+      function onUpdate(fn) {
+        listeners.add(fn);
+      }
+
+      return { preloadInDeckOrder, get, onUpdate };
+    })();
+
+    /* =========================================================================
+       2. AUDIO ENGINE (Web Audio Chimes + STRICT Speaker-ONLY Speech)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let sfxEnabled = true;
+
+      function ensureCtx() {
+        if (!sfxEnabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === "suspended") ctx.resume();
+        } catch (e) {
+          return null;
+        }
+        return ctx;
+      }
+
+      function playTone(freq, delay, duration, type = "triangle", volume = 0.24) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (e) {}
+      }
+
+      function playCorrect() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.075, 0.26, "triangle", 0.24));
+      }
+
+      function playWrong() {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (e) {}
+      }
+
+      function playPop() {
+        playTone(460, 0, 0.1, "sine", 0.15);
+        playTone(640, 0.05, 0.11, "sine", 0.13);
+      }
+
+      function playMilestone() {
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => playTone(f, i * 0.07, 0.32, "triangle", 0.25));
+      }
+
+      function playVictory() {
+        [
+          [523.25, 0.0, 0.18],
+          [659.25, 0.14, 0.18],
+          [783.99, 0.28, 0.18],
+          [1046.5, 0.44, 0.42],
+          [783.99, 0.64, 0.18],
+          [1046.5, 0.80, 0.6]
+        ].forEach(([f, t, d]) => playTone(f, t, d, "triangle", 0.26));
+      }
+
+      // STRICT RULE: Called ONLY when the user taps the big orange Speaker button
+      function speakFruit(word) {
+        try {
+          if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word);
+            utter.lang = "en-US";
+            utter.volume = 1.0;
+            utter.rate = 0.9;
+            utter.pitch = 1.05;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      }
+
+      function setSfxEnabled(val) { sfxEnabled = val; }
+      function isSfxEnabled() { return sfxEnabled; }
+
+      return { playCorrect, playWrong, playPop, playMilestone, playVictory, speakFruit, setSfxEnabled, isSfxEnabled };
+    })();
+
+    /* =========================================================================
+       3. CONFETTI PARTICLE SYSTEM
+       ========================================================================= */
+    const Confetti = (() => {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+      const COLORS = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899", "#facc15"];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function burst(count = 55, originY = 0.56) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height * originY;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 9;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 70,
+            y: cy + (Math.random() - 0.5) * 35,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4.5,
+            size: 6 + Math.random() * 7,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            isCircle: Math.random() > 0.45,
+            life: 1.0
+          });
+        }
+        if (!rafId) tick();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.015;
+          if (p.life <= 0 || p.y > canvas.height + 24) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.isCircle) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          ctx.restore();
+        }
+        rafId = particles.length > 0 ? requestAnimationFrame(tick) : null;
+      }
+
+      return { burst };
+    })();
+
+    /* =========================================================================
+       4. STRICT 25-ROUND 2-PASS SHUFFLE ENGINE (MAX 2 TIMES, MIN GAP >= 7)
+       ========================================================================= */
+    function fisherYates(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Builds a 25-question deck:
+     *  - Pass 1 (Q1–Q15): All 15 unique fruits shuffled (each appears once).
+     *  - Pass 2 (Q16–Q25): 10 distinct fruits randomly selected from the 15
+     *    (so 10 fruits appear twice, 5 appear once — NEVER more than 2 times).
+     *  - Minimum Gap Rule: Every repeated fruit at index j (15..24) is guaranteed
+     *    to be at least 7 questions after its Pass 1 index i (j - i >= 7).
+     */
+    function buildDeck25() {
+      const MIN_GAP = 7;
+      const pass1 = fisherYates(FRUITS);
+      const firstIndexMap = new Map();
+      pass1.forEach((fruit, idx) => firstIndexMap.set(fruit.id, idx));
+
+      // Randomly select 10 distinct fruits for Pass 2
+      const selected10 = fisherYates(pass1).slice(0, 10);
+
+      function isValidPass2(arr) {
+        for (let k = 0; k < arr.length; k++) {
+          const j = 15 + k;
+          const i = firstIndexMap.get(arr[k].id);
+          if (j - i < MIN_GAP) return false;
+        }
+        return true;
+      }
+
+      // Fast randomized retry loop to preserve natural randomness
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const candidate = fisherYates(selected10);
+        if (isValidPass2(candidate)) {
+          return [...pass1, ...candidate];
+        }
+      }
+
+      // Deterministic swap-repair starting from a fresh shuffle
+      const repaired = fisherYates(selected10);
+      for (let pass = 0; pass < 30; pass++) {
+        let swapped = false;
+        for (let k = 0; k < repaired.length; k++) {
+          const j = 15 + k;
+          if (j - firstIndexMap.get(repaired[k].id) < MIN_GAP) {
+            for (let m = k + 1; m < repaired.length; m++) {
+              const jm = 15 + m;
+              if (
+                j - firstIndexMap.get(repaired[m].id) >= MIN_GAP &&
+                jm - firstIndexMap.get(repaired[k].id) >= MIN_GAP
+              ) {
+                [repaired[k], repaired[m]] = [repaired[m], repaired[k]];
+                swapped = true;
+                break;
+              }
+            }
+          }
+        }
+        if (isValidPass2(repaired)) {
+          return [...pass1, ...repaired];
+        }
+        if (!swapped) break;
+      }
+
+      // Mathematical fallback: sorting selected10 by Pass 1 index guarantees j - i >= 10 >= 7
+      const guaranteed = [...selected10].sort(
+        (a, b) => firstIndexMap.get(a.id) - firstIndexMap.get(b.id)
+      );
+      return [...pass1, ...guaranteed];
+    }
+
+    /* =========================================================================
+       5. GAME STATE & RENDERING
+       ========================================================================= */
+    let deck = [];
+    let currentIdx = 0;
+    let stars = 0;
+    let isLocked = false;
+    let feedbackTimer = null;
+    let milestoneTimer = null;
+
+    const PRAISE_WORDS = ["GREAT!", "SUPER!", "AWESOME!", "YAY!", "NICE!"];
+
+    // DOM References
+    const roundPillEl = document.getElementById("round-pill");
+    const progressFillEl = document.getElementById("progress-fill");
+    const starCountEl = document.getElementById("star-count");
+    const sfxToggleBtn = document.getElementById("sfx-toggle-btn");
+    const shuffleRestartBtn = document.getElementById("shuffle-restart-btn");
+    const imageViewportEl = document.getElementById("image-viewport");
+    const shimmerLoaderEl = document.getElementById("shimmer-loader");
+    const offlineFallbackEl = document.getElementById("offline-fallback");
+    const offlineEmojiEl = document.getElementById("offline-emoji");
+    let activePhotoEl = null;
+    const feedbackPillEl = document.getElementById("feedback-pill");
+    const speakBtn = document.getElementById("speak-btn");
+    const optionsSectionEl = document.getElementById("options-section");
+    const milestoneToastEl = document.getElementById("milestone-toast");
+    const endOverlayEl = document.getElementById("end-overlay");
+    const finalScoreTextEl = document.getElementById("final-score-text");
+    const playAgainBtn = document.getElementById("play-again-btn");
+
+    function vibrateWrong() {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate([120, 60, 120]);
+        }
+      } catch (e) {}
+    }
+
+    function showFeedbackPill(text, type) {
+      clearTimeout(feedbackTimer);
+      feedbackPillEl.textContent = text;
+      feedbackPillEl.className = `feedback-pill show ${type}`;
+      feedbackTimer = setTimeout(() => {
+        feedbackPillEl.classList.remove("show");
+      }, 820);
+    }
+
+    function showMilestone(count) {
+      clearTimeout(milestoneTimer);
+      milestoneToastEl.textContent = `Awesome! ${count} Stars! ⭐`;
+      milestoneToastEl.classList.add("show");
+      SoundFX.playMilestone();
+      Confetti.burst(60, 0.45);
+      milestoneTimer = setTimeout(() => {
+        milestoneToastEl.classList.remove("show");
+      }, 1050);
+    }
+
+    function applyPhotoState(fruit) {
+      const entry = PhotoLoader.get(fruit.id);
+      offlineEmojiEl.textContent = fruit.emoji;
+
+      if (activePhotoEl && activePhotoEl !== entry.imgEl) {
+        activePhotoEl.classList.remove("active");
+        activePhotoEl = null;
+      }
+
+      if (entry.status === "ready" && entry.imgEl) {
+        offlineFallbackEl.classList.remove("show");
+        shimmerLoaderEl.classList.add("hidden");
+        activePhotoEl = entry.imgEl;
+        activePhotoEl.classList.add("active");
+      } else if (entry.status === "offline") {
+        shimmerLoaderEl.classList.add("hidden");
+        offlineFallbackEl.classList.add("show");
+      } else {
+        offlineFallbackEl.classList.remove("show");
+        shimmerLoaderEl.classList.remove("hidden");
+      }
+    }
+
+    PhotoLoader.onUpdate((fruitId) => {
+      const currentFruit = deck[currentIdx];
+      if (currentFruit && currentFruit.id === fruitId) {
+        applyPhotoState(currentFruit);
+      }
+    });
+
+    function startNewGame() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      deck = buildDeck25();
+      currentIdx = 0;
+      stars = 0;
+      isLocked = false;
+      endOverlayEl.classList.remove("active");
+      starCountEl.textContent = "0";
+      if (deck.length > 0) {
+        PhotoLoader.preloadInDeckOrder(deck);
+      }
+      renderRound();
+    }
+
+    function renderRound() {
+      const target = deck[currentIdx];
+      isLocked = false;
+
+      // Update HUD
+      const total = deck.length;
+      roundPillEl.textContent = `${currentIdx + 1} / ${total}`;
+      const pct = Math.max(4, Math.round(((currentIdx + 1) / total) * 100));
+      progressFillEl.style.width = `${pct}%`;
+
+      // Instant GPU-composited swap of the pre-decoded fruit photo (NO auto-speech)
+      imageViewportEl.classList.remove("photo-bounce");
+      applyPhotoState(target);
+
+      // Build 3 Shuffled ALL-CAPITAL Fruit Options (1 right + 2 distinct wrong)
+      const distractors = fisherYates(FRUITS.filter((f) => f.id !== target.id)).slice(0, 2);
+      const choices = fisherYates([target, ...distractors]);
+
+      optionsSectionEl.innerHTML = "";
+      choices.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = opt.name;
+        btn.setAttribute("aria-label", opt.name);
+        btn.addEventListener("click", () => handleOptionTap(btn, opt, target));
+        optionsSectionEl.appendChild(btn);
+      });
+    }
+
+    function handleOptionTap(btn, chosen, target) {
+      if (isLocked) return;
+
+      if (chosen.id === target.id) {
+        // ---- CORRECT OPTION (No Speech) ----
+        isLocked = true;
+        stars++;
+        starCountEl.textContent = String(stars);
+
+        btn.classList.remove("wrong");
+        btn.classList.add("correct");
+
+        const check = document.createElement("span");
+        check.className = "check-badge";
+        check.setAttribute("aria-hidden", "true");
+        check.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        `;
+        btn.appendChild(check);
+
+        const praise = PRAISE_WORDS[Math.floor(Math.random() * PRAISE_WORDS.length)];
+        SoundFX.playCorrect();
+        showFeedbackPill(praise, "success");
+        Confetti.burst(36, 0.56);
+
+        const isMilestone = stars % 5 === 0 && stars < deck.length;
+        if (isMilestone) {
+          setTimeout(() => showMilestone(stars), 140);
+        }
+
+        const delay = isMilestone ? 1100 : 600;
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < deck.length) {
+            renderRound();
+          } else {
+            showVictoryModal();
+          }
+        }, delay);
+      } else {
+        // ---- WRONG OPTION (Vibrate + Low Boop + Red Shake, No Speech) ----
+        vibrateWrong();
+        SoundFX.playWrong();
+        showFeedbackPill("TRY AGAIN!", "try-again");
+
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+
+        setTimeout(() => {
+          btn.classList.remove("wrong");
+        }, 460);
+      }
+    }
+
+    function showVictoryModal() {
+      finalScoreTextEl.textContent = `${stars} / ${deck.length} STARS`;
+      endOverlayEl.classList.add("active");
+      SoundFX.playVictory();
+      Confetti.burst(110, 0.42);
+      setTimeout(() => Confetti.burst(85, 0.56), 420);
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE CONTROLS
+       ========================================================================= */
+    // Tapping the photo: gentle bounce ONLY (NO speech)
+    function triggerPhotoBounce() {
+      imageViewportEl.classList.remove("photo-bounce");
+      void imageViewportEl.offsetWidth;
+      imageViewportEl.classList.add("photo-bounce");
+      SoundFX.playPop();
+    }
+
+    imageViewportEl.addEventListener("click", triggerPhotoBounce);
+    imageViewportEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerPhotoBounce();
+      }
+    });
+
+    // Speaker Button in Photo Card Strip: ONLY trigger for Text-to-Speech
+    speakBtn.addEventListener("click", () => {
+      const currentFruit = deck[currentIdx];
+      if (!currentFruit) return;
+
+      speakBtn.classList.remove("speaking-ripple");
+      void speakBtn.offsetWidth;
+      speakBtn.classList.add("speaking-ripple");
+
+      imageViewportEl.classList.remove("photo-bounce");
+      void imageViewportEl.offsetWidth;
+      imageViewportEl.classList.add("photo-bounce");
+
+      SoundFX.speakFruit(currentFruit.speak);
+    });
+
+    // HUD Sound-FX Toggle (Chimes & Boops only)
+    sfxToggleBtn.addEventListener("click", () => {
+      const next = !SoundFX.isSfxEnabled();
+      SoundFX.setSfxEnabled(next);
+      sfxToggleBtn.textContent = next ? "🔊" : "🔇";
+      sfxToggleBtn.classList.toggle("muted", !next);
+      if (next) SoundFX.playPop();
+    });
+
+    // HUD Shuffle & Restart Button
+    shuffleRestartBtn.addEventListener("click", () => {
+      SoundFX.playPop();
+      startNewGame();
+    });
+
+    // Victory Modal Play Again Button
+    playAgainBtn.addEventListener("click", () => {
+      SoundFX.playPop();
+      startNewGame();
+    });
+
+    // Launch freshly shuffled 25-round deck on page load/refresh
+    window.onload = function () {
+      startNewGame();
+    };
+  </script>
+</body>
+</html>
